@@ -56,3 +56,12 @@ sudo mkdir /var/log/dyndns
 }
 ```
 
+## nginx
+
+Use nginx as primary web server.  This will be a reverse proxy for other services on this machine that also provide a web interface.  Modify the index file as appropriate, for example with links to various subsystems.
+```
+sudo apt install nginx
+sudo rm /var/www/html/index.nginx-debian.html
+sudo emacs /var/www/html/index.html
+```
+
