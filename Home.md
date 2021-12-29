@@ -65,3 +65,63 @@ sudo rm /var/www/html/index.nginx-debian.html
 sudo emacs /var/www/html/index.html
 ```
 
+## influx
+```
+cd /tmp
+wget https://dl.influxdata.com/influxdb/releases/influxdb-1.8.10-static_linux_amd64.tar.gz
+cd /opt
+sudo tar xvfz /tmp/influxdb-1.8.10-static_linux_amd64.tar.gz
+sudo ln -s influxdb-1.8.10-1 /opt/influxdb
+
+sudo useradd --system influxdb
+sudo mkdir /etc/influxdb
+sudo mkdir /var/lib/influxdb
+sudo mkdir /var/lib/influxdb/data
+sudo mkdir /var/lib/influxdb/wal
+sudo mkdir /var/lib/influxdb/meta
+sudo chown -R influxdb.influxdb /var/lib/influxdb
+sudo mkdir /var/log/influxdb
+sudo chown -R influxdb.influxdb /var/log/influxdb
+
+sudo cp /opt/influxdb/influxdb.conf /etc/influxdb/influxdb.conf-orig
+sudo cp /etc/influxdb/influxdb.conf-orig /etc/influxdb/influxdb.conf
+
+# keep data in separate storage area
+sudo mv /var/lib/influxdb /data
+sudo ln -s /data/influxdb /var/lib/influxdb
+
+# do the local configuration
+emacs /etc/influxdb/influxdb.conf
+
+# enable log rotation
+/etc/logrotate.d/influxdb
+
+# start up - systemd
+emacs /etc/systemd/system/influxdb.service
+sudo systemctl daemon-reload
+sudo systemctl enable influxdb
+sudo systemctl start influxdb
+
+# start up - init.d
+emacs /etc/init.d/influxdb
+chmod 755 /etc/init.d/influxdb
+sudo update-rc.d influxdb defaults
+sudo /etc/init.d/systemd start
+```
+
+Here is the basic configuration that will enable netdata via graphite.
+```
+diff /etc/influxdb/influxdb.conf /etc/influxdb/influxdb.conf-orig 
+12c12
+< reporting-disabled = true
+---
+> # reporting-disabled = false
+413c413
+<   enabled = true
+---
+>   # enabled = false
+416c416
+<   bind-address = ":2003"
+---
+>   # bind-address = ":2003"
+```
