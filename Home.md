@@ -111,10 +111,6 @@ sudo /etc/init.d/systemd start
 Here is the basic configuration that will enable netdata via graphite.
 ```
 diff /etc/influxdb/influxdb.conf /etc/influxdb/influxdb.conf-orig 
-12c12
-< reporting-disabled = true
----
-> # reporting-disabled = false
 413c413
 <   enabled = true
 ---
