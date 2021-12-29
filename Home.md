@@ -9,9 +9,15 @@ sudo apt install rsync screen postfix htop
 sudo apt install lm-sensors net-tools curl wget
 sudo apt install emacs-nox
 sudo apt install git
+```
 
+## basic system setup
+```
 # get rid of useless spewage
 sudo mv /etc/motd /etc/motd-orig
+
+# send root mail to a collective location (replace root-mail@example.com with your address)
+echo root-mail@example.com | sudo tee -a /root/.forward
 ```
 
 ## additional storage
@@ -28,3 +34,25 @@ mkdir /data
 echo "UUID=xxx /data ext4 errors=remount-ro 0 0" >> /etc/fstab
 mount -a
 ```
+
+## dynamic dns
+
+This is an example using freedns v1 protocol.  Replace `XXX` with appropriate key, or use the invocation appropriate for the non-freedns invocation.
+```
+sudo mkdir /var/log/dyndns
+```
+/etc/cron.d/dyndns
+```
+3,8,13,18,23,28,33,38,43,48,53,58 * * * * root /usr/bin/wget --no-check-certificate -q -O - https://freedns.afraid.org/dynamic/update.php?XXX >> /var/log/dyndns/dyndns.log 2>&1
+```
+/etc/logrotate.d/dyndns
+```
+/var/log/dyndns/*.log {
+  rotate 12
+  monthly
+  compress
+  missingok
+  notifempty
+}
+```
+
