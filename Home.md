@@ -195,6 +195,8 @@ diff /etc/grafana/grafana.ini /etc/grafana/grafana.ini-orig
 ```
 mkdir /tmp/netdata
 cd /tmp/netdata
+
+# Netdata kickstart script
 curl -s https://my-netdata.io/kickstart-static64.sh > kickstart-static64.sh
 
 # Netdata static64 tarball
