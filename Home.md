@@ -173,4 +173,8 @@ Here is a basic configuration.
 diff /etc/grafana/grafana.ini /etc/grafana/grafana.ini-orig 
 49d49
 < root_url = %(protocol)s://data.example.com/grafana/
+1107c1107
+< path = /var/log/grafana
+---
+> ;path = data/log
 ```
