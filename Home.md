@@ -69,8 +69,7 @@ sudo emacs /var/www/html/index.html
 ```
 cd /tmp
 wget https://dl.influxdata.com/influxdb/releases/influxdb-1.8.10-static_linux_amd64.tar.gz
-cd /opt
-sudo tar xvfz /tmp/influxdb-1.8.10-static_linux_amd64.tar.gz
+sudo tar xvfz /tmp/influxdb-1.8.10-static_linux_amd64.tar.gz -C /opt
 sudo ln -s influxdb-1.8.10-1 /opt/influxdb
 
 sudo useradd --system influxdb
@@ -124,4 +123,54 @@ diff /etc/influxdb/influxdb.conf /etc/influxdb/influxdb.conf-orig
 <   bind-address = ":2003"
 ---
 >   # bind-address = ":2003"
+```
+
+## grafana
+```
+cd /tmp
+wget https://dl.grafana.com/enterprise/release/grafana-enterprise-8.1.5.linux-amd64.tar.gz
+sudo tar xvfz /tmp/grafana-enterprise-8.1.5.linux-amd64.tar.gz -C /opt
+sudo ln -s grafana-8.1.5 /opt/grafana
+
+sudo useradd --system grafana
+sudo mkdir /etc/grafana
+sudo mkdir /var/lib/grafana
+sudo mkdir /var/lib/grafana/plugins
+sudo mkdir /var/lib/grafana/provisioning
+sudo mkdir /var/lib/grafana/dashboards
+sudo chown -R grafana.grafana /var/lib/grafana
+sudo mkdir /var/log/grafana
+sudo chown -R grafana.grafana /var/log/grafana
+
+sudo cp /opt/grafana/conf/sample.ini /etc/grafana/grafana.ini-orig
+sudo cp /etc/grafana/grafana.ini-orig /etc/grafana/grafana.ini
+
+# keep data in separate storage area
+sudo mv /var/lib/grafana /data
+sudo ln -s /data/grafana /var/lib/grafana
+
+# do the local configuration
+/etc/grafana/grafana.ini
+
+# enable log rotation
+/etc/logrotate.d/grafana
+
+# start up - systemd
+emacs /etc/systemd/system/grafana.service
+sudo systemctl daemon-reload
+sudo systemctl enable grafana
+sudo systemctl start grafana
+
+# start up - init.d
+emacs /etc/init.d/grafana
+chmod 755 /etc/init.d/grafana
+sudo update-rc.d grafana defaults
+sudo /etc/init.d/grafana start
+```
+
+Here is a basic configuration.
+```
+diff /etc/grafana/grafana.ini /etc/grafana/grafana.ini-orig 
+49d49
+< root_url = %(protocol)s://data.example.com/grafana/
 ```
