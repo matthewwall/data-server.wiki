@@ -90,19 +90,19 @@ sudo mv /var/lib/influxdb /data
 sudo ln -s /data/influxdb /var/lib/influxdb
 
 # do the local configuration
-emacs /etc/influxdb/influxdb.conf
+EDIT /etc/influxdb/influxdb.conf
 
 # enable log rotation
-/etc/logrotate.d/influxdb
+INSTALL /etc/logrotate.d/influxdb
 
 # start up - systemd
-emacs /etc/systemd/system/influxdb.service
+INSTALL /etc/systemd/system/influxdb.service
 sudo systemctl daemon-reload
 sudo systemctl enable influxdb
 sudo systemctl start influxdb
 
 # start up - init.d
-emacs /etc/init.d/influxdb
+INSTALL /etc/init.d/influxdb
 chmod 755 /etc/init.d/influxdb
 sudo update-rc.d influxdb defaults
 sudo /etc/init.d/systemd start
@@ -150,19 +150,19 @@ sudo mv /var/lib/grafana /data
 sudo ln -s /data/grafana /var/lib/grafana
 
 # do the local configuration
-/etc/grafana/grafana.ini
+EDIT /etc/grafana/grafana.ini
 
 # enable log rotation
-/etc/logrotate.d/grafana
+INSTALL /etc/logrotate.d/grafana
 
 # start up - systemd
-emacs /etc/systemd/system/grafana.service
+INSTALL /etc/systemd/system/grafana.service
 sudo systemctl daemon-reload
 sudo systemctl enable grafana
 sudo systemctl start grafana
 
 # start up - init.d
-emacs /etc/init.d/grafana
+INSTALL /etc/init.d/grafana
 chmod 755 /etc/init.d/grafana
 sudo update-rc.d grafana defaults
 sudo /etc/init.d/grafana start
