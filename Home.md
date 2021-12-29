@@ -171,10 +171,22 @@ sudo /etc/init.d/grafana start
 Here is a basic configuration.
 ```
 diff /etc/grafana/grafana.ini /etc/grafana/grafana.ini-orig 
+14c15
+< data = /var/lib/grafana
+---
+> ;data = /var/lib/grafana
 20c21
 < logs = /var/log/grafana
 ---
 > ;logs = /var/log/grafana
+23c24
+< plugins = /var/lib/grafana/plugins
+---
+> ;plugins = /var/lib/grafana/plugins
+26c27
+< provisioning = conf/provisioning
+---
+> ;provisioning = conf/provisioning
 49d49
 < root_url = %(protocol)s://data.example.com/grafana/
 1107c1107
