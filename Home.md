@@ -205,12 +205,12 @@ curl -s https://api.github.com/repos/netdata/netdata/releases/latest | grep "bro
 # Netdata checksums
 curl -s https://api.github.com/repos/netdata/netdata/releases/latest | grep "browser_download_url.*txt" | cut -d '"' -f 4 | wget -qi -
 
-sudo bash /tmp/netdata/kickstart-static64.sh --non-interactive --disable-telemetry --local-files /tmp/netdata/netdata.gz.run sha256sums.txt >> /var/log/netdata-install.log
+sudo bash /tmp/netdata/kickstart-static64.sh --non-interactive --disable-telemetry --local-files /tmp/netdata/netdata-latest.gz.run /tmp/netdata/sha256sums.txt >> /var/log/netdata-install.log
 
 sudo systemctl stop netdata
 sudo /etc/init.d/netdata stop
 
-mv /opt/netdata/etc/netdata/netdata.conf /opt/netdata/etc/netdata/netdata.conf-orig
+sudo mv /opt/netdata/etc/netdata/netdata.conf /opt/netdata/etc/netdata/netdata.conf-orig
 NEW /opt/netdata/etc/netdata/netdata.conf
 
 mkdir /var/log/netdata
@@ -233,6 +233,9 @@ sudo /etc/init.d/netdata start
   debug log = /var/log/netdata/debug.log
   error log = /var/log/netdata/error.log
   access log = /var/log/netdata/access.log
+
+#[registry]
+#  enabled = no
 
 [backend]
   enabled = yes
