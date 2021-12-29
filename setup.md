@@ -1,0 +1,244 @@
+Instructions for setting up a server for monitoring and reporting.
+
+## basic packages
+```
+# for debian systems
+apt install sudo
+sudo apt install aptitude parted
+sudo apt install rsync screen postfix htop
+sudo apt install lm-sensors net-tools curl wget
+sudo apt install emacs-nox
+sudo apt install git
+```
+
+## basic system setup
+```
+# get rid of useless spewage
+sudo mv /etc/motd /etc/motd-orig
+
+# send root mail to a collective location (replace root-mail@example.com with your address)
+echo root-mail@example.com | sudo tee -a /root/.forward
+```
+
+## additional storage
+
+Consider `xfs` instead of `ext4`.  Replace `sdX` with the appropriate device name.
+```
+# prepare the storage device
+parted -s -a optimal /dev/sdX mklabel gpt
+parted -s -a optimal /dev/sdX mkpart primary 0% 100%
+mkfs -t ext4 /dev/sdX1
+
+# mount the storage at /data
+mkdir /data
+echo "UUID=xxx /data ext4 errors=remount-ro 0 0" >> /etc/fstab
+mount -a
+```
+
+## dynamic dns
+
+This is an example using freedns v1 protocol.  Replace `XXX` with appropriate key, or use the invocation appropriate for the non-freedns invocation.
+```
+sudo mkdir /var/log/dyndns
+```
+/etc/cron.d/freedns
+```
+3,8,13,18,23,28,33,38,43,48,53,58 * * * * root /usr/bin/wget --no-check-certificate -q -O - https://freedns.afraid.org/dynamic/update.php?XXX >> /var/log/dyndns/freedns.log 2>&1
+```
+/etc/logrotate.d/dyndns
+```
+/var/log/dyndns/*.log {
+  rotate 12
+  monthly
+  compress
+  missingok
+  notifempty
+}
+```
+
+## nginx
+
+Use nginx as primary web server.  This will be a reverse proxy for other services on this machine that also provide a web interface.  Modify the index file as appropriate, for example with links to various subsystems.
+```
+sudo apt install nginx
+sudo rm /var/www/html/index.nginx-debian.html
+sudo emacs /var/www/html/index.html
+```
+
+## influx
+```
+cd /tmp
+wget https://dl.influxdata.com/influxdb/releases/influxdb-1.8.10-static_linux_amd64.tar.gz
+sudo tar xvfz /tmp/influxdb-1.8.10-static_linux_amd64.tar.gz -C /opt
+sudo ln -s influxdb-1.8.10-1 /opt/influxdb
+
+sudo useradd --system influxdb
+sudo mkdir /etc/influxdb
+sudo mkdir /var/lib/influxdb
+sudo mkdir /var/lib/influxdb/data
+sudo mkdir /var/lib/influxdb/wal
+sudo mkdir /var/lib/influxdb/meta
+sudo chown -R influxdb.influxdb /var/lib/influxdb
+sudo mkdir /var/log/influxdb
+sudo chown -R influxdb.influxdb /var/log/influxdb
+
+sudo cp /opt/influxdb/influxdb.conf /etc/influxdb/influxdb.conf-orig
+sudo cp /etc/influxdb/influxdb.conf-orig /etc/influxdb/influxdb.conf
+
+# keep data in separate storage area
+sudo mv /var/lib/influxdb /data
+sudo ln -s /data/influxdb /var/lib/influxdb
+
+# do the local configuration
+EDIT /etc/influxdb/influxdb.conf
+
+# enable log rotation
+INSTALL /etc/logrotate.d/influxdb
+
+# start up - systemd
+INSTALL /etc/systemd/system/influxdb.service
+sudo systemctl daemon-reload
+sudo systemctl enable influxdb
+sudo systemctl start influxdb
+
+# start up - init.d
+INSTALL /etc/init.d/influxdb
+chmod 755 /etc/init.d/influxdb
+sudo update-rc.d influxdb defaults
+sudo /etc/init.d/systemd start
+```
+
+Here is the basic configuration that will enable netdata via graphite.
+```
+diff /etc/influxdb/influxdb.conf /etc/influxdb/influxdb.conf-orig 
+413c413
+<   enabled = true
+---
+>   # enabled = false
+416c416
+<   bind-address = ":2003"
+---
+>   # bind-address = ":2003"
+```
+
+## grafana
+```
+cd /tmp
+wget https://dl.grafana.com/enterprise/release/grafana-enterprise-8.1.5.linux-amd64.tar.gz
+sudo tar xvfz /tmp/grafana-enterprise-8.1.5.linux-amd64.tar.gz -C /opt
+sudo ln -s grafana-8.1.5 /opt/grafana
+
+sudo useradd --system grafana
+sudo mkdir /etc/grafana
+sudo mkdir /var/lib/grafana
+sudo mkdir /var/lib/grafana/plugins
+sudo mkdir /var/lib/grafana/provisioning
+sudo mkdir /var/lib/grafana/dashboards
+sudo chown -R grafana.grafana /var/lib/grafana
+sudo mkdir /var/log/grafana
+sudo chown -R grafana.grafana /var/log/grafana
+
+sudo cp /opt/grafana/conf/sample.ini /etc/grafana/grafana.ini-orig
+sudo cp /etc/grafana/grafana.ini-orig /etc/grafana/grafana.ini
+
+# keep data in separate storage area
+sudo mv /var/lib/grafana /data
+sudo ln -s /data/grafana /var/lib/grafana
+
+# do the local configuration
+EDIT /etc/grafana/grafana.ini
+
+# enable log rotation
+INSTALL /etc/logrotate.d/grafana
+
+# start up - systemd
+INSTALL /etc/systemd/system/grafana.service
+sudo systemctl daemon-reload
+sudo systemctl enable grafana
+sudo systemctl start grafana
+
+# start up - init.d
+INSTALL /etc/init.d/grafana
+chmod 755 /etc/init.d/grafana
+sudo update-rc.d grafana defaults
+sudo /etc/init.d/grafana start
+```
+
+Here is a basic configuration.
+```
+diff /etc/grafana/grafana.ini /etc/grafana/grafana.ini-orig 
+14c15
+< data = /var/lib/grafana
+---
+> ;data = /var/lib/grafana
+20c21
+< logs = /var/log/grafana
+---
+> ;logs = /var/log/grafana
+23c24
+< plugins = /var/lib/grafana/plugins
+---
+> ;plugins = /var/lib/grafana/plugins
+26c27
+< provisioning = conf/provisioning
+---
+> ;provisioning = conf/provisioning
+49d49
+< root_url = %(protocol)s://data.example.com/grafana/
+1107c1107
+< path = /var/log/grafana
+---
+> ;path = data/log
+```
+
+## netdata
+```
+mkdir /tmp/netdata
+cd /tmp/netdata
+
+# Netdata kickstart script
+curl -s https://my-netdata.io/kickstart-static64.sh > kickstart-static64.sh
+
+# Netdata static64 tarball
+curl -s https://api.github.com/repos/netdata/netdata/releases/latest | grep "browser_download_url.*gz.run" | cut -d '"' -f 4 | wget -qi -
+
+# Netdata checksums
+curl -s https://api.github.com/repos/netdata/netdata/releases/latest | grep "browser_download_url.*txt" | cut -d '"' -f 4 | wget -qi -
+
+sudo bash /tmp/netdata/kickstart-static64.sh --non-interactive --disable-telemetry --local-files /tmp/netdata/netdata-latest.gz.run /tmp/netdata/sha256sums.txt >> /var/log/netdata-install.log
+
+sudo systemctl stop netdata
+sudo /etc/init.d/netdata stop
+
+sudo mv /opt/netdata/etc/netdata/netdata.conf /opt/netdata/etc/netdata/netdata.conf-orig
+NEW /opt/netdata/etc/netdata/netdata.conf
+
+mkdir /var/log/netdata
+chown netdata.netdata /var/log/netdata
+mkdir /var/lib/netdata
+chown netdata.netdata /var/lib/netdata
+mkdir /var/cache/netdata
+chown netdata.netdata /var/cache/netdata
+
+sudo systemctl start netdata
+sudo /etc/init.d/netdata start
+```
+
+```
+[global]
+  log directory = /var/log/netdata
+  cache directory = /var/cache/netdata
+  lib directory = /var/lib/netdata
+  home directory = /var/cache/netdata
+  debug log = /var/log/netdata/debug.log
+  error log = /var/log/netdata/error.log
+  access log = /var/log/netdata/access.log
+
+#[registry]
+#  enabled = no
+
+[backend]
+  enabled = yes
+  destination = localhost:2003
+  hostname = data
+```
