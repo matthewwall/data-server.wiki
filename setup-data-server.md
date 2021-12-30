@@ -364,4 +364,8 @@ d /run/weewx 0755 weewx weewx - -
 ```
 /etc/init.d/rsyslog restart
 ```
+Ensure the `weewx` user can read SDR device
+```
+sudo usermod -a -G plugdev weewx
+```
 
