@@ -272,6 +272,34 @@ sudo /etc/init.d/netdata start
   hostname = data
 ```
 
+## SDR dependencies
+```
+sudo apt-get install cmake libusb-1.0-0-dev build-essential autoconf libtool pkg-config
+```
+
+### Install rtl-sdr
+```
+git clone git://git.osmocom.org/rtl-sdr.git
+cd rtl-sdr
+mkdir build
+cd build
+cmake -DINSTALL_UDEV_RULES=ON -DCMAKE_INSTALL_PREFIX=/opt/rtl-sdr ..
+make
+sudo make install
+sudo ldconfig
+```
+
+### Install rtl_433
+```
+git clone https://github.com/merbanan/rtl_433
+cd rtl_433
+mkdir build
+cd build
+cmake -DCMAKE_INSTALL_PREFIX=/opt/rtl_433 -DLibRTLSDR_INCLUDE_DIR=/opt/rtl-sdr/include -DLIBRTLSDR_LIBRARY=/opt/rtl-sdr/lib/librtlsdr.a ..
+make
+sudo make install
+```
+
 ## weewx
 ```
 sudo apt update
@@ -291,4 +319,49 @@ sudo mkdir /var/log/weewx
 sudo chown weewx.weewx /var/log/weewx
 INSTALL /etc/weewx/sdr.conf
 INSTALL /etc/weewx/gem.conf
+
+cp weewx/util/init.d/weewx-multi /etc/init.d/weewx
 ```
+
+/etc/default/weewx
+```
+WEEWX_INSTANCES="sdr gem"
+WEEWX_USER=weewx
+WEEWX_BINDIR=/opt/weewx/bin
+WEEWX_CFGDIR=/etc/weewx
+WEEWX_RUNDIR=/run/weewx
+```
+
+/usr/lib/tmpfiles.d/weewx.conf
+```
+d /run/weewx 0755 weewx weewx - -
+```
+
+/etc/logrotate.d/weewx
+```
+/var/log/weewx/*.log {
+  weekly
+  missingok
+  rotate 52
+  compress
+  delaycompress
+  notifempty
+}
+```
+
+/etc/rsyslog.d/weewx.conf
+```
+# use this syntax for rsyslog in most modern distributions
+:programname,isequal,"weewx-gem" /var/log/weewx/gem.log
+:programname,isequal,"weewx-gem" stop
+:programname,isequal,"weewx-sdr" /var/log/weewx/sdr.log
+:programname,isequal,"weewx-sdr" stop
+:programname,isequal,"weewx" /var/log/weewx/weewx.log
+:programname,isequal,"weewx" stop
+:programname,startswith,"wee_" /var/log/weewx/wee.log
+:programname,startswith,"wee_" stop
+```
+```
+/etc/init.d/rsyslog restart
+```
+
