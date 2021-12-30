@@ -148,9 +148,9 @@ diff /etc/influxdb/influxdb.conf /etc/influxdb/influxdb.conf-orig
 ## grafana
 ```
 cd /tmp
-wget https://dl.grafana.com/enterprise/release/grafana-enterprise-8.1.5.linux-amd64.tar.gz
-sudo tar xvfz /tmp/grafana-enterprise-8.1.5.linux-amd64.tar.gz -C /opt
-sudo ln -s grafana-8.1.5 /opt/grafana
+wget https://dl.grafana.com/enterprise/release/grafana-enterprise-8.3.3.linux-amd64.tar.gz
+sudo tar xvfz /tmp/grafana-enterprise-8.3.3.linux-amd64.tar.gz -C /opt
+sudo ln -s grafana-8.3.3 /opt/grafana
 
 sudo useradd --system grafana
 sudo mkdir /etc/grafana
