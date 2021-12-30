@@ -271,3 +271,16 @@ sudo /etc/init.d/netdata start
   destination = localhost:2003
   hostname = data
 ```
+
+## weewx
+```
+sudo apt update
+sudo apt install python3-configobj
+sudo apt install python3-pil
+sudo apt install python3-serial
+sudo apt install python3-usb
+sudo apt install python3-pip
+sudo apt install python3-cheetah
+sudo apt install python3-ephem
+
+```
