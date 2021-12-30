@@ -60,9 +60,28 @@ sudo mkdir /var/log/dyndns
 
 Use nginx as primary web server.  This will be a reverse proxy for other services on this machine that also provide a web interface.  Modify the index file as appropriate, for example with links to various subsystems.
 ```
+# install nginx
 sudo apt install nginx
+
+# create a generic landing page
 sudo rm /var/www/html/index.nginx-debian.html
-sudo emacs /var/www/html/index.html
+INSTALL /var/www/html/index.html
+
+# shutdown nginx while we reconfigure
+sudo systemctl stop nginx
+sudo /etc/init.d/nginx stop
+
+# configure site
+rm /etc/nginx/sites-enabled/default
+INSTALL /etc/nginx/sites-available/data.example.com
+ln -s ../sites-available/data.example.com /etc/nginx/sites-enabled/data.example.com
+
+# create a place for configurations
+mkdir /etc/nginx/sub.d
+
+# start nginx
+sudo systemctl start nginx
+sudo /etc/init.d/nginx start
 ```
 
 ## influx
@@ -106,6 +125,11 @@ INSTALL /etc/init.d/influxdb
 chmod 755 /etc/init.d/influxdb
 sudo update-rc.d influxdb defaults
 sudo /etc/init.d/systemd start
+
+# make reverse proxy
+INSTALL /etc/nginx/sub.d/influx.sub
+sudo systemctl restart nginx
+sudo /etc/init.d/nginx restart
 ```
 
 Here is the basic configuration that will enable netdata via graphite.
@@ -162,6 +186,11 @@ INSTALL /etc/init.d/grafana
 chmod 755 /etc/init.d/grafana
 sudo update-rc.d grafana defaults
 sudo /etc/init.d/grafana start
+
+# make reverse proxy
+INSTALL /etc/nginx/sub.d/grafana.sub
+sudo systemctl restart nginx
+sudo /etc/init.d/nginx restart
 ```
 
 Here is a basic configuration.
