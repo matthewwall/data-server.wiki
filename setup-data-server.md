@@ -283,4 +283,12 @@ sudo apt install python3-pip
 sudo apt install python3-cheetah
 sudo apt install python3-ephem
 
+sudo useradd --system weewx
+sudo mkdir /etc/weewx
+sudo mkdir /var/lib/weewx
+sudo chown weewx.weewx /var/lib/weewx
+sudo mkdir /var/log/weewx
+sudo chown weewx.weewx /var/log/weewx
+INSTALL /etc/weewx/sdr.conf
+INSTALL /etc/weewx/gem.conf
 ```
