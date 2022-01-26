@@ -109,6 +109,29 @@ else ?DYNmessages
 :hostname,!isequal,"RSYSLOG_SERVER_HOSTNAME" stop
 ```
 
+/etc/logrotate.d/rsyslog-server
+```
+/data/rsyslog/*/kernel
+/data/rsyslog/*/messages
+/data/rsyslog/*/secure
+/data/rsyslog/*/boot.log
+/data/rsyslog/*/maillog
+/data/rsyslog/*/cron
+/data/rsyslog/*/spooler
+/data/rsyslog/*/systemd
+/data/rsyslog/*/journald
+/data/rsyslog/*/*.log
+{
+  compress
+  missingok
+  weekly
+  rotate 600
+  dateext
+  delaycompress
+}
+```
+
+
 ## nginx
 
 Use nginx as primary web server.  This will be a reverse proxy for other services on this machine that also provide a web interface.  Modify the index file as appropriate, for example with links to various subsystems.
