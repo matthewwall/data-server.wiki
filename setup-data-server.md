@@ -56,6 +56,59 @@ sudo mkdir /var/log/dyndns
 }
 ```
 
+## rsyslog server
+
+/etc/rsyslog.d/10-rsyslog-server.conf
+```
+# rsyslog psychemag remote log setup
+
+# Receive logs using tcp or udp
+
+$ModLoad imudp
+$UDPServerRun 514
+
+$ModLoad imtcp
+$InputTCPServerRun 514
+
+# Remote logs go into a separate directory for each client.  These are the
+# files on a regular redhat host.  Use that same pattern when storing files
+# to local storage.
+
+$template DYNkernel,"/data/rsyslog/%HOSTNAME%/kernel"
+$template DYNmessages,"/data/rsyslog/%HOSTNAME%/messages"
+$template DYNsecure,"/data/rsyslog/%HOSTNAME%/secure"
+$template DYNmaillog,"/data/rsyslog/%HOSTNAME%/maillog"
+$template DYNcron,"/data/rsyslog/%HOSTNAME%/cron"
+$template DYNspooler,"/data/rsyslog/%HOSTNAME%/spooler"
+$template DYNboot,"/data/rsyslog/%HOSTNAME%/boot.log"
+$template DYNsystemd,"/data/rsyslog/%HOSTNAME%/systemd"
+$template DYNjournald,"/data/rsyslog/%HOSTNAME%/journald"
+$template DYNapp,"/data/rsyslog/%HOSTNAME%/%PROGRAMNAME%.log"
+
+# save all of the logs to local storage
+if $syslogfacility-text == 'kern' then ?DYNkernel
+else if $syslogfacility-text == 'authpriv' then ?DYNsecure
+else if $syslogfacility-text == 'mail' then -?DYNmaillog
+else if $syslogfacility-text == 'cron' then ?DYNcron
+else if $syslogfacility-text == 'uucp' then ?DYNspooler
+else if $syslogfacility-text == 'news' then ?DYNspooler
+else if $syslogfacility-text == 'local7' then ?DYNboot
+else if $programname == 'systemd' then ?DYNsystemd
+else if $programname == 'systemd-logind' then ?DYNsystemd
+else if $programname startswith 'journal' then ?DYNjournald
+else if $programname == 'nginx' then ?DYNapp
+else if $programname == 'httpd' then ?DYNapp
+else if $programname == 'gitlab' then ?DYNapp
+else if $programname == 'influxd' then ?DYNapp
+else if $programname == 'grafana-server' then ?DYNapp
+else if $programname == 'confluence' then ?DYNapp
+else if $programname == 'jira' then ?DYNapp
+else ?DYNmessages
+
+# stop here for everything other than the syslog server
+:hostname,!isequal,"RSYSLOG_SERVER_HOSTNAME" stop
+```
+
 ## nginx
 
 Use nginx as primary web server.  This will be a reverse proxy for other services on this machine that also provide a web interface.  Modify the index file as appropriate, for example with links to various subsystems.
