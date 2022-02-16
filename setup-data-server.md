@@ -187,6 +187,9 @@ sudo ln -s /data/influxdb /var/lib/influxdb
 # do the local configuration
 EDIT /etc/influxdb/influxdb.conf
 
+# ensure logging to separate area
+INSTALL /etc/rsyslog.d/influxdb.conf
+
 # enable log rotation
 INSTALL /etc/logrotate.d/influxdb
 
@@ -247,6 +250,9 @@ sudo ln -s /data/grafana /var/lib/grafana
 
 # do the local configuration
 EDIT /etc/grafana/grafana.ini
+
+# ensure logging to separate area
+INSTALL /etc/rsyslog.d/grafana.conf
 
 # enable log rotation
 INSTALL /etc/logrotate.d/grafana
