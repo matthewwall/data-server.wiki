@@ -131,6 +131,11 @@ else ?DYNmessages
 }
 ```
 
+```
+sudo mkdir /data/rsyslog
+sudo systemctl stop rsyslog
+sudo systemctl start rsyslog
+```
 
 ## nginx
 
