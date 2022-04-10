@@ -312,16 +312,13 @@ diff /etc/grafana/grafana.ini /etc/grafana/grafana.ini-orig
 mkdir /tmp/netdata
 cd /tmp/netdata
 
-# Netdata kickstart script
+# download pieces: kickstart script, static64 tarball, checksums
 curl -s https://my-netdata.io/kickstart-static64.sh > kickstart-static64.sh
-
-# Netdata static64 tarball
 curl -s https://api.github.com/repos/netdata/netdata/releases/latest | grep "browser_download_url.*gz.run" | cut -d '"' -f 4 | wget -qi -
-
-# Netdata checksums
 curl -s https://api.github.com/repos/netdata/netdata/releases/latest | grep "browser_download_url.*txt" | cut -d '"' -f 4 | wget -qi -
 
-sudo bash /tmp/netdata/kickstart-static64.sh --non-interactive --disable-telemetry --local-files /tmp/netdata/netdata-latest.gz.run /tmp/netdata/sha256sums.txt >> /var/log/netdata-install.log
+# install
+sudo bash /tmp/netdata/kickstart-static64.sh --non-interactive --disable-telemetry --local-files /tmp/netdata/netdata-latest.gz.run /tmp/netdata/sha256sums.txt | sudo tee -a /var/log/netdata-install.log
 
 sudo systemctl stop netdata
 sudo /etc/init.d/netdata stop
