@@ -208,7 +208,7 @@ sudo systemctl start influxdb
 INSTALL /etc/init.d/influxdb
 chmod 755 /etc/init.d/influxdb
 sudo update-rc.d influxdb defaults
-sudo /etc/init.d/systemd start
+sudo /etc/init.d/influxdb start
 
 # make reverse proxy
 INSTALL /etc/nginx/sub.d/influx.sub
