@@ -379,7 +379,7 @@ git clone https://github.com/merbanan/rtl_433
 cd rtl_433
 mkdir build
 cd build
-cmake -DCMAKE_INSTALL_PREFIX=/opt/rtl_433 -DLibRTLSDR_INCLUDE_DIR=/opt/rtl-sdr/include -DLIBRTLSDR_LIBRARY=/opt/rtl-sdr/lib/librtlsdr.a ..
+cmake -DCMAKE_INSTALL_PREFIX=/opt/rtl_433 -DLibRTLSDR_INCLUDE_DIR=/opt/rtl-sdr/include -DLibRTLSDR_LIBRARY=/opt/rtl-sdr/lib/librtlsdr.a ..
 make
 sudo make install
 ```
